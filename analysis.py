@@ -1,5 +1,3 @@
-"""Analysis of the measured impedance of an RLC circuit. Fill in every TODO."""
-
 import json                                  # reads the data file
 from pathlib import Path                     # builds file paths that work on any OS
 
@@ -23,6 +21,25 @@ def load_data():
 def explore(f, z):
     """Week 1: plot |Z| against f, phase against f, and Im Z against Re Z."""
     # TODO: three labelled plots, saved into figures/. Which axes should be logarithmic?
+
+    # Plots
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 4))
+    ax1.loglog(f, np.abs(z), 'o')
+    ax1.set_title('Graph of Impedance against frequency')
+    ax1.set_xlabel('Frequency /Hz')
+    ax1.set_ylabel(r'Magnitude of impedance /$\Omega$')
+    ax2.semilogx(f, np.angle(z), 'o')
+    ax2.set_title('Graph of phase against frequency')
+    ax2.set_xlabel('Frequency /Hz')
+    ax2.set_ylabel('Phase /rad')
+    ax3.plot(np.real(z), np.imag(z), 'o')
+    ax3.set_aspect('equal', adjustable='datalim')
+    ax3.set_title('Imaginary component of Z against Real')
+    ax3.set_xlabel('Re(Z)')
+    ax3.set_ylabel('Im(Z)')
+    fig.tight_layout()
+    fig.savefig(ROOT / "figures" / "exploration.png", dpi=200)
+    plt.show()
 
 
 def model(params, f):
