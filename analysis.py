@@ -49,16 +49,37 @@ def model(params, f):
     return Z
 
 
-def overlay(params, z, f):
+def overlay(guesses, z, f):
     f_dense = np.logspace(2, 4, 2000)
-    z_model = model(params, f_dense)
 
-    plt.loglog(f, np.abs(z), 'o', label='Data')
-    plt.loglog(f_dense, np.abs(z_model), '-', label='Model')
-    plt.title('Predicted model overlayed with data')
-    plt.xlabel('Frequency /Hz')
-    plt.ylabel('|Z| /$\Omega$')
-    plt.legend()
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 6))
+
+    ax1.loglog(f, np.abs(z), 'o', label='Data')
+    ax1.set_title('Predicted model overlayed with data')
+    ax1.set_xlabel('Frequency /Hz')
+    ax1.set_ylabel('|Z| /$\Omega$')
+    ax1.legend()
+
+    ax2.semilogx(f, np.angle(z), 'o', label='Data')
+    ax2.set_title('Phase against f')
+    ax2.set_xlabel('Frequency /Hz')
+    ax2.set_ylabel('Phase /rad')
+    ax2.legend()
+
+    ax3.plot(np.real(z), np.imag(z), 'o', label='Data')
+    ax3.set_aspect('equal', adjustable='datalim')
+    ax3.set_title('Nyquist plot')
+    ax3.set_xlabel('Re(Z) /$\Omega$')
+    ax3.set_ylabel('Im(Z) /$\Omega$')
+    ax3.legend()
+
+    for params in guesses:
+        z_model = model(params, f_dense)
+        ax1.loglog(f_dense, np.abs(z_model), '-', label='Model')
+        ax2.semilogx(f_dense, np.angle(z_model), '-', label='Model')
+        ax3.plot(np.real(z_model), np.imag(z_model), '-', label='Model')
+
+    fig.tight_layout()
     plt.savefig(ROOT / "figures" / "Overlay.png", dpi=200)
     plt.show()
 
@@ -80,7 +101,11 @@ def fit(f, z, guess):
 if __name__ == "__main__":                   # runs only when executed directly
     f, z = load_data()
     print(f"{f.size} points, {f.min():.0f} Hz to {f.max():.0f} Hz")
-    params = (10, 3.56e-3, 1.78e-6)
+    guesses = [
+    (10, 1e-3, 1e-6),
+    (10, 2e-3, 1e-6),
+    (20, 1e-3, 1e-6),
+    ]
     explore(f, z)
-    overlay(params, z, f)
+    overlay(guesses, z, f)
 
