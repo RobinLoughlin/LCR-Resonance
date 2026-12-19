@@ -11,16 +11,15 @@ ROOT = Path(__file__).parent                 # the folder containing this script
 def load_data():
     """Return frequency (Hz) and complex impedance (ohm), sorted by frequency."""
     with open(ROOT / "data" / "rlc_circuit.json") as file:
-        raw = json.load(file)                # a dictionary of lists
+        raw = json.load(file)      
     f = np.array(raw["f"])
-    z = np.array(raw["z_real"]) + 1j * np.array(raw["z_imag"])  # 1j is sqrt(-1)
+    z = np.array(raw["z_real"]) + 1j * np.array(raw["z_imag"])
     order = np.argsort(f)                    # indices that put f in increasing order
     return f[order], z[order]
 
 
 def explore(f, z):
     """Week 1: plot |Z| against f, phase against f, and Im Z against Re Z."""
-    # TODO: three labelled plots, saved into figures/. Which axes should be logarithmic?
 
     # Plots
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 4))
