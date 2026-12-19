@@ -1,6 +1,5 @@
 import json                                  # reads the data file
 from pathlib import Path                     # builds file paths that work on any OS
-
 import matplotlib.pyplot as plt              # plotting
 import numpy as np                           # arrays and maths
 from scipy.optimize import least_squares     # non-linear least-squares fitting
@@ -19,32 +18,49 @@ def load_data():
 
 
 def explore(f, z):
-    """Week 1: plot |Z| against f, phase against f, and Im Z against Re Z."""
+    """Plot |Z| against f, phase against f, and Im Z against Re Z."""
 
     # Plots
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 4))
     ax1.loglog(f, np.abs(z), 'o')
-    ax1.set_title('Graph of Impedance against frequency')
+    ax1.set_title('|Z| against f')
     ax1.set_xlabel('Frequency /Hz')
     ax1.set_ylabel(r'Magnitude of impedance /$\Omega$')
     ax2.semilogx(f, np.angle(z), 'o')
-    ax2.set_title('Graph of phase against frequency')
+    ax2.set_title('Phase against f')
     ax2.set_xlabel('Frequency /Hz')
     ax2.set_ylabel('Phase /rad')
     ax3.plot(np.real(z), np.imag(z), 'o')
     ax3.set_aspect('equal', adjustable='datalim')
-    ax3.set_title('Imaginary component of Z against Real')
-    ax3.set_xlabel('Re(Z)')
-    ax3.set_ylabel('Im(Z)')
+    ax3.set_title('Nyquist plot')
+    ax3.set_xlabel('Re(Z) /$\Omega$')
+    ax3.set_ylabel('Im(Z) /$\Omega$')
     fig.tight_layout()
     fig.savefig(ROOT / "figures" / "exploration.png", dpi=200)
     plt.show()
 
 
 def model(params, f):
-    """Week 2: complex impedance of your circuit model at frequencies f."""
-    # TODO: unpack params (R, L, C), compute omega, return a complex array
-    raise NotImplementedError
+    """Complex impedance of your circuit model at frequencies f."""
+    R, L, C = params
+    omega = 2 * np.pi * f
+    D = (1 - omega**2 * L * C)**2 +(omega * R * C)**2
+    Z = (R + 1j * (omega * L - omega * R**2 * C - omega**3 * L**2 * C)) / D
+    return Z
+
+
+def overlay(params, z, f):
+    f_dense = np.logspace(2, 4, 2000)
+    z_model = model(params, f_dense)
+
+    plt.loglog(f, np.abs(z), 'o', label='Data')
+    plt.loglog(f_dense, np.abs(z_model), '-', label='Model')
+    plt.title('Predicted model overlayed with data')
+    plt.xlabel('Frequency /Hz')
+    plt.ylabel('|Z| /$\Omega$')
+    plt.legend()
+    plt.savefig(ROOT / "figures" / "Overlay.png", dpi=200)
+    plt.show()
 
 
 def residuals(params, f, z):
@@ -55,7 +71,7 @@ def residuals(params, f, z):
 
 
 def fit(f, z, guess):
-    """Week 3: best-fit parameters and their standard errors."""
+    """Best-fit parameters and their standard errors."""
     # TODO: call least_squares (look up x_scale: R, L, C differ by many orders)
     # TODO: build the covariance matrix from the Jacobian and reduced chi-squared
     raise NotImplementedError
@@ -64,4 +80,7 @@ def fit(f, z, guess):
 if __name__ == "__main__":                   # runs only when executed directly
     f, z = load_data()
     print(f"{f.size} points, {f.min():.0f} Hz to {f.max():.0f} Hz")
+    params = (10, 3.56e-3, 1.78e-6)
     explore(f, z)
+    overlay(params, z, f)
+
